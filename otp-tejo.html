@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OTP tejo</title>
+<meta name="theme-color" content="#1F2A44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OTP Tejo">
+<meta name="claude:search" content="Kalkulator sandi huruf A–Z dengan metode penjumlahan dan pengurangan nilai huruf, mirip one-time pad atau sandi Vigenère. Pengguna memasukkan dua teks, memilih enkrip atau dekrip, mengatur kelompok 4 atau 5 huruf, melihat rincian perhitungan, dan menyalin hasil. Tampilan seperti lembar pad sandi berwarna kertas biru keabuan dengan huruf monospace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E6EAEE;--paper:#F7F9FA;--ink:#1F2A44;--muted:#5B6578;--line:#C5CDD6;--stamp:#B3261E;--ok:#2F6B4F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131822;--paper:#1C2330;--ink:#E3E8F0;--muted:#98A2B3;--line:#334055;--stamp:#F07167;--ok:#7CC9A0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131822;--paper:#1C2330;--ink:#E3E8F0;--muted:#98A2B3;--line:#334055;--stamp:#F07167;--ok:#7CC9A0;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font:800 clamp(2.2rem,8vw,3.4rem)/1 Archivo,sans-serif;margin:0;letter-spacing:-.02em}
+h1 small{display:block;font:500 .95rem/1.4 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.3em;margin-top:6px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:20px}
+label{display:flex;justify-content:space-between;font-weight:600;font-size:.9rem;margin:12px 0 6px}
+label span{color:var(--muted);font-weight:400;font-family:"JetBrains Mono",monospace}
+textarea{width:100%;min-height:72px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px;font:500 16px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em}
+textarea:focus,button:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 .95rem Archivo,sans-serif;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;padding:10px 14px;cursor:pointer}
+button.main{background:var(--ink);color:var(--paper);flex:1;min-width:130px;font-size:1.05rem}
+.seg{display:flex;width:100%;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;padding:12px 6px;min-height:44px;color:var(--muted)}
+button{min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#swap{flex-basis:100%}
+@media (min-width:520px){#swap{flex-basis:auto}}
+#copy{width:100%}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#err{color:var(--stamp);font-weight:600;margin:12px 0 0;min-height:1.5em}
+#out{font:700 clamp(1.3rem,5vw,1.8rem)/1.6 "JetBrains Mono",monospace;letter-spacing:.12em;word-break:break-word;margin:8px 0;color:var(--stamp)}
+.out-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;font:500 .9rem "JetBrains Mono",monospace;width:100%}
+td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-family:Archivo,sans-serif;color:var(--muted);font-weight:600}
+td.r{color:var(--stamp);font-weight:700}
+details summary{cursor:pointer;font-weight:600;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<noscript><div style="background:var(--paper);border:2px solid var(--stamp);border-radius:6px;padding:14px;margin-bottom:16px"><p style="color:var(--stamp);font-weight:600;margin:0 0 10px">Tombol tidak berfungsi di tampilan ini. Buka di browser:</p><a href="https://claude.ai/artifact/DqqufCbzWxNTe7fZBsKtv1" target="_blank" rel="noopener" style="display:block;text-align:center;background:var(--ink);color:var(--paper);padding:14px;border-radius:4px;font-weight:700;text-decoration:none">Buka di browser</a></div></noscript>
+<h1>OTP<span style="display:block;font:600 .95rem Archivo,sans-serif;color:var(--muted);letter-spacing:0;margin-top:4px">by Tejo</span><small>ALPHABET CODE CALCULATOR</small></h1>
+
+<div class="sheet">
+<label for="a">Input A <span id="ca">0 huruf</span></label>
+<textarea id="a" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<label for="b">Input B <span id="cb">0 huruf</span></label>
+<textarea id="b" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<label>Format hasil (kelompok)</label>
+<div class="seg" role="group" aria-label="Format hasil">
+<button type="button" data-g="0" aria-pressed="true">Utuh</button>
+<button type="button" data-g="4" aria-pressed="false">4 huruf</button>
+<button type="button" data-g="5" aria-pressed="false">5 huruf</button>
+</div>
+<div class="row">
+<button class="main" id="enc">Enkrip (+)</button>
+<button class="main" id="dec">Dekrip (−)</button>
+<button id="swap" title="Tukar Input A dan B">⇅ Tukar</button>
+</div>
+<p id="err" role="alert"></p>
+</div>
+
+<div class="sheet" id="res" hidden>
+<div class="out-head">
+<strong id="mode">Hasil</strong>
+</div>
+<div class="seg" role="group" aria-label="Format hasil" style="margin-top:10px">
+<button type="button" data-g="0" aria-pressed="true">Utuh</button>
+<button type="button" data-g="4" aria-pressed="false">4 huruf</button>
+<button type="button" data-g="5" aria-pressed="false">5 huruf</button>
+</div>
+<div id="out"></div>
+<button id="copy">Salin hasil</button>
+<details open><summary>Rincian perhitungan</summary>
+<div class="tbl"><table><thead><tr><th>#</th><th>A</th><th>B</th><th>Hitung</th><th>Hasil</th></tr></thead><tbody id="steps"></tbody></table></div>
+</details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const clean=s=>s.toUpperCase().replace(/[^A-Z]/g,"");
+const v=c=>c.charCodeAt(0)-64, ch=n=>String.fromCharCode(n+64);
+let result="",group=0;
+function counts(){$("ca").textContent=clean($("a").value).length+" huruf";$("cb").textContent=clean($("b").value).length+" huruf"}
+function fmt(s){return group?s.match(new RegExp(".{1,"+group+"}","g")).join(" "):s}
+function render(){if(result)$("out").textContent=fmt(result)}
+function run(add){
+  const A=clean($("a").value),B=clean($("b").value);
+  $("err").textContent="";
+  if(!A||!B){$("err").textContent="Isi Input A dan Input B dulu.";return}
+  if(A.length!==B.length){$("err").textContent=`Jumlah huruf beda: A = ${A.length}, B = ${B.length}. Samakan dulu.`;return}
+  let out="",rows="";
+  for(let i=0;i<A.length;i++){
+    const x=v(A[i]),y=v(B[i]);let r=add?x+y:x-y,calc=`${x} ${add?"+":"−"} ${y} = ${r}`;
+    if(add){while(r>26){r-=26}if(x+y>26)calc+=` → ${r}`}
+    else{while(r<=0){r+=26}if(x-y<=0)calc+=` + 26 = ${r}`}
+    out+=ch(r);
+    rows+=`<tr><td>${i+1}</td><td>${A[i]}</td><td>${B[i]}</td><td>${calc}</td><td class="r">${ch(r)}</td></tr>`;
+  }
+  result=out;$("steps").innerHTML=rows;$("mode").textContent=add?"Hasil enkrip":"Hasil dekrip";
+  $("res").hidden=false;render();$("copy").textContent="Salin hasil";$("res").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("enc").onclick=()=>run(true);$("dec").onclick=()=>run(false);
+$("a").oninput=$("b").oninput=counts;
+$("swap").onclick=()=>{const t=$("a").value;$("a").value=$("b").value;$("b").value=t;counts()};
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",e=>{
+  e.preventDefault();group=parseInt(b.getAttribute("data-g"),10)||0;
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.getAttribute("data-g")===b.getAttribute("data-g")?"true":"false"));
+  render();$("copy").textContent="Salin hasil"}));
+$("copy").onclick=async()=>{
+  const t=fmt(result);
+  try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  $("copy").textContent="Tersalin ✓";
+};
+</script>
+</body>
+</html>
