@@ -33,7 +33,20 @@ button.main{background:var(--ink);color:var(--paper);flex:1;min-width:130px;font
 button{min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #swap{flex-basis:100%}
 @media (min-width:520px){#swap{flex-basis:auto}}
-#copy{width:100%}
+#copy,#hcopy{width:100%}
+.hbg{padding:10px 12px;margin-top:14px}
+.hbg strong{font-size:1rem!important}
+.hbg label{font-size:.8rem;margin:8px 0 4px}
+.hbg textarea{height:36px!important;min-height:0!important;padding:5px 8px;resize:none}
+.hbg button{min-height:36px;padding:6px 10px;font-size:.85rem}
+.hbg .tog button,.hbg .seg button{min-height:34px;padding:6px 4px}
+.hbg .row{margin-top:10px}
+.hbg #hout{font-size:1.05rem;margin:4px 0}
+.hbg #herr{margin-top:6px!important;min-height:0!important;font-size:.85rem}
+.tog{display:flex;width:100%;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.tog button{flex:1;border:0;border-radius:0;padding:12px 6px;min-height:44px;color:var(--muted)}
+.tog button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#hout{font:700 clamp(1.3rem,5vw,1.8rem)/1.6 "JetBrains Mono",monospace;letter-spacing:.12em;word-break:break-word;margin:8px 0;color:var(--stamp)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 #err{color:var(--stamp);font-weight:600;margin:12px 0 0;min-height:1.5em}
 #out{font:700 clamp(1.3rem,5vw,1.8rem)/1.6 "JetBrains Mono",monospace;letter-spacing:.12em;word-break:break-word;margin:8px 0;color:var(--stamp)}
@@ -48,8 +61,33 @@ details summary{cursor:pointer;font-weight:600;margin-top:12px}
 </head>
 <body>
 <main>
-<noscript><div style="background:var(--paper);border:2px solid var(--stamp);border-radius:6px;padding:14px;margin-bottom:16px"><p style="color:var(--stamp);font-weight:600;margin:0 0 10px">Tombol tidak berfungsi di tampilan ini. Buka di browser:</p><a href="https://claude.ai/artifact/DqqufCbzWxNTe7fZBsKtv1" target="_blank" rel="noopener" style="display:block;text-align:center;background:var(--ink);color:var(--paper);padding:14px;border-radius:4px;font-weight:700;text-decoration:none">Buka di browser</a></div></noscript>
+<div id="openbr" style="background:var(--paper);border:2px solid var(--stamp);border-radius:6px;padding:14px;margin-bottom:16px"><p style="color:var(--stamp);font-weight:600;margin:0 0 10px">Kalau tombol tidak berfungsi, buka di browser:</p><a href="https://claude.ai/artifact/DqqufCbzWxNTe7fZBsKtv1" target="_blank" rel="noopener" style="display:block;text-align:center;background:var(--ink);color:var(--paper);padding:14px;border-radius:4px;font-weight:700;text-decoration:none">Buka di browser</a></div>
 <h1>OTP<span style="display:block;font:600 .95rem Archivo,sans-serif;color:var(--muted);letter-spacing:0;margin-top:4px">by Tejo</span><small>ALPHABET CODE CALCULATOR</small></h1>
+
+<div class="sheet hbg">
+<strong style="font-size:1.3rem;font-weight:800">HBG</strong>
+<label for="hA">Kode angka (dalam huruf dari buku kode)</label>
+<textarea id="hA" style="min-height:48px" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<label for="hB">Kode tanggal (dalam huruf)</label>
+<textarea id="hB" style="min-height:48px" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<label>Arah tanggal</label>
+<div class="tog" role="group" aria-label="Arah tanggal">
+<button type="button" data-m="+" aria-pressed="true">Tanggal naik (+)</button>
+<button type="button" data-m="-" aria-pressed="false">Tanggal turun (−)</button>
+</div>
+<div class="row"><button class="main" id="hbgGo" type="button">Hitung CG</button></div>
+<p id="herr" role="alert" style="color:var(--stamp);font-weight:600;margin:12px 0 0;min-height:1.5em"></p>
+<div id="hres" hidden>
+<div id="hform" style="color:var(--muted);font:500 .9rem 'JetBrains Mono',monospace;word-break:break-all"></div>
+<div class="seg" role="group" aria-label="Format hasil" style="margin-top:10px">
+<button type="button" data-g="0" aria-pressed="true">Utuh</button>
+<button type="button" data-g="4" aria-pressed="false">4 huruf</button>
+<button type="button" data-g="5" aria-pressed="false">5 huruf</button>
+</div>
+<div id="hout"></div>
+<button type="button" id="hcopy">Salin CG</button>
+</div>
+</div>
 
 <div class="sheet">
 <label for="a">Input A <span id="ca">0 huruf</span></label>
@@ -88,12 +126,13 @@ details summary{cursor:pointer;font-weight:600;margin-top:12px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
+if(/^https?:$/.test(location.protocol)){const o=$("openbr");if(o)o.remove()}
 const clean=s=>s.toUpperCase().replace(/[^A-Z]/g,"");
 const v=c=>c.charCodeAt(0)-64, ch=n=>String.fromCharCode(n+64);
 let result="",group=0;
 function counts(){$("ca").textContent=clean($("a").value).length+" huruf";$("cb").textContent=clean($("b").value).length+" huruf"}
 function fmt(s){return group?s.match(new RegExp(".{1,"+group+"}","g")).join(" "):s}
-function render(){if(result)$("out").textContent=fmt(result)}
+function render(){if(result)$("out").textContent=fmt(result);hbgRender()}
 function run(add){
   const A=clean($("a").value),B=clean($("b").value);
   $("err").textContent="";
@@ -111,6 +150,26 @@ function run(add){
   $("res").hidden=false;render();$("copy").textContent="Salin hasil";$("res").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("enc").onclick=()=>run(true);$("dec").onclick=()=>run(false);
+let hbgRes="",hbgAdd=true;
+function hbgRender(){if(hbgRes)$("hout").textContent=fmt(hbgRes)}
+document.querySelectorAll(".tog button").forEach(b=>b.addEventListener("click",()=>{
+  hbgAdd=b.getAttribute("data-m")==="+";
+  document.querySelectorAll(".tog button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+}));
+$("hbgGo").onclick=()=>{
+  const A=clean($("hA").value),B=clean($("hB").value),e=$("herr");
+  e.textContent="";
+  if(!A||!B){e.textContent="Isi kode angka dan kode tanggal dulu.";return}
+  if(A.length!==B.length){e.textContent=`Jumlah huruf beda: kode angka = ${A.length}, kode tanggal = ${B.length}.`;return}
+  let o="";
+  for(let i=0;i<A.length;i++){let r=hbgAdd?v(A[i])+v(B[i]):v(A[i])-v(B[i]);while(r>26)r-=26;while(r<=0)r+=26;o+=ch(r)}
+  hbgRes=o;$("hform").textContent=`CG = ${A} ${hbgAdd?"+":"−"} ${B}`;$("hres").hidden=false;hbgRender();$("hcopy").textContent="Salin CG";
+};
+$("hcopy").onclick=async()=>{
+  const t=fmt(hbgRes);
+  try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  $("hcopy").textContent="Tersalin ✓";
+};
 $("a").oninput=$("b").oninput=counts;
 $("swap").onclick=()=>{const t=$("a").value;$("a").value=$("b").value;$("b").value=t;counts()};
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",e=>{
